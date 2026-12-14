@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Confronto entre o CMInd e o TSE em 68 seções do segundo turno presidencial de 2026, com comparação do comparecimento entre os dois turnos.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Relatório do confronto CMInd e TSE | Conferência Eleitoral 2026</title>
+  <link rel="stylesheet" href="./consulta.css">
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">CONFERÊNCIA ELEITORAL <span>2026</span></div>
+      <nav aria-label="Navegação principal">
+        <a href="./">Consulta pública</a>
+        <a href="./auditoria-bus.html">Auditoria independente de BUs</a>
+        <a href="./relatorio-confronto-cmind-tse-2026.html" aria-current="page">Relatório do confronto</a>
+      </nav>
+    </div>
+    <div class="headline">
+      <div>
+        <h1>Confronto dos boletins do CMInd e do TSE</h1>
+        <p>Os totais de votos e o comparecimento coincidiram nas 68 seções analisadas do segundo turno presidencial de 2026. A análise foi concluída em <time datetime="2026-12-14">14 de dezembro de 2026</time>.</p>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="panel" aria-labelledby="segundo-turno">
+      <h2 id="segundo-turno">CMInd e TSE no segundo turno</h2>
+      <p>Das 120 entradas consultadas no CMInd, 68 seções do segundo turno tinham QR com hash conferido, 49 estavam fora do recorte e 3 ficaram sem QR verificável ou sem confirmação do escopo. Os boletins oficiais das 68 seções foram localizados em sete UFs.</p>
+      <div class="table-wrap" role="region" aria-label="Totais comparados no segundo turno" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Campo</th><th scope="col">CMInd</th><th scope="col">TSE</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Comparecimento</th><td>18.096</td><td>18.096</td></tr>
+            <tr><th scope="row">Votos no 13</th><td>6.916</td><td>6.916</td></tr>
+            <tr><th scope="row">Votos no 22</th><td>10.647</td><td>10.647</td></tr>
+            <tr><th scope="row">Brancos</th><td>170</td><td>170</td></tr>
+            <tr><th scope="row">Nulos</th><td>363</td><td>363</td></tr>
+            <tr><th scope="row">Votos válidos</th><td>17.563</td><td>17.563</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Os seis campos coincidiram em cada seção. Foram 408 comparações de campos e zero diferenças.</p>
+      <p><a href="./dados/auditoria/2026/cmind-tse-segundo-turno.csv" download>Baixar confronto CMInd e TSE por seção (CSV)</a></p>
+    </section>
+    <section class="panel" aria-labelledby="entre-turnos">
+      <h2 id="entre-turnos">O que mudou entre os turnos nas mesmas seções</h2>
+      <div class="table-wrap" role="region" aria-label="Indicadores do primeiro e do segundo turno" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Indicador</th><th scope="col">1º turno</th><th scope="col">2º turno</th><th scope="col">Diferença</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Eleitores aptos</th><td>22.101</td><td>22.104</td><td>+3</td></tr>
+            <tr><th scope="row">Aptos originalmente vinculados às seções</th><td>22.016</td><td>22.016</td><td>0</td></tr>
+            <tr><th scope="row">Aptos temporários</th><td>85</td><td>88</td><td>+3</td></tr>
+            <tr><th scope="row">Comparecimento</th><td>17.509</td><td>18.096</td><td>+587</td></tr>
+            <tr><th scope="row">Abstenções</th><td>4.592</td><td>4.008</td><td>−584</td></tr>
+            <tr><th scope="row">Taxa de comparecimento</th><td>79,22%</td><td>81,87%</td><td>+2,64 p.p.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>O comparecimento subiu em 63 seções, caiu em 3 e permaneceu igual em 2. Os 587 comparecimentos a mais ocorreram entre turnos. No confronto do mesmo segundo turno, CMInd e TSE registraram os mesmos 18.096 comparecimentos.</p>
+      <p><a href="./dados/auditoria/2026/primeiro-e-segundo-turno.csv" download>Baixar comparação entre turnos por seção (CSV)</a></p>
+    </section>
+    <section class="panel" aria-labelledby="metodo">
+      <h2 id="metodo">Método e alcance</h2>
+      <p>O cruzamento usou UF, código do município, zona e seção. Recalculamos os hashes SHA-512 dos QR Codes do CMInd e conferimos os hashes dos sete arquivos de dados abertos do TSE usados no confronto do segundo turno. Para comparar os turnos, lemos os boletins oficiais individuais de 4 e 25 de outubro.</p>
+      <p>O recorte inclui SP (42 seções), SC (8), AL (7), RS (5), RN (3), DF (2) e MG (1). A concordância é evidência contrária à hipótese de que os totais divulgados pelo TSE para essas seções tenham sido alterados em relação aos BUs coletados pelo CMInd. A conclusão se limita à amostra e aos campos comparados. A autenticação das assinaturas das urnas ficou fora do escopo.</p>
+      <ul>
+        <li><a href="https://dadosabertos.tse.jus.br/dataset/resultados-2026-boletim-de-urna">Boletins de Urna no Portal de Dados Abertos do TSE</a></li>
+        <li><a href="https://totalizacaoparalela.com.br/app/auditoria.html">Auditoria pública da Totalização Paralela do CMInd</a></li>
+        <li><a href="https://github.com/JuniorNarciso26/conferencia-eleicao-26Br-/blob/main/docs/AUDITORIA_CMIND_TSE_2026.md">Metodologia e arquivos no GitHub</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

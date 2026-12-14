@@ -10,6 +10,10 @@ O projeto e distribuido sob a [licenca MIT](LICENSE). O DataUrnas-BR usado como 
 
 Arquivos reais de coleta, `data/`, `web/dados/*.json`, ambientes virtuais, checkout de dependencias e pacotes locais ficam fora do Git por padrao. O exemplo versionado em `exemplos/dados_simulados.json` e ficticio.
 
+## Auditoria do CMInd e do TSE
+
+O [relatório do segundo turno de 2026](docs/AUDITORIA_CMIND_TSE_2026.md) registra o confronto de 68 seções com os boletins oficiais, a comparação do comparecimento entre turnos e os CSVs com fontes por seção. A síntese está publicada no [portal da Conferência Eleitoral](https://juniornarciso26.github.io/conferencia-eleicao-26Br-/relatorio-confronto-cmind-tse-2026.html).
+
 ## O que o projeto faz
 
 - baixa aux, BU, RDV, log e VSC/vota publicados pelo TSE para o alvo escolhido;
