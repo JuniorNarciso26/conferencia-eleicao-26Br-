@@ -393,7 +393,7 @@ async function cmindPublic(request,env,path){
     upstream.searchParams.set("page",page);upstream.searchParams.set("pageSize","100");
   }
   try{
-    const response=await fetch(upstream.toString(),{headers:{Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(20000),cf:{cacheEverything:true,cacheTtlByStatus:{"200-299":300,"400-599":0}}});
+    const response=await fetch(upstream.toString(),{headers:{Accept:"application/json"},redirect:"manual",signal:AbortSignal.timeout(20000),cf:{cacheEverything:true,cacheTtlByStatus:{"200-299":300,"400-599":0}}});
     if(!response.ok)return json({ok:false,code:"CMIND_UPSTREAM_HTTP",upstream_status:response.status},502,corsHeaders(request,env));
     const reader=response.body?.getReader();if(!reader)throw Error("EMPTY");
     let total=0;const chunks=[];
