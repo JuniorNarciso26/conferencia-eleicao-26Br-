@@ -47,18 +47,32 @@ export async function parseQR(raw,id){
   return {id:String(id),uf:h.UNFE,municipio:pad(h.MUNI,5),zona:pad(h.ZONA,4),secao:pad(h.SECA,4),hash:blocks.get(count).hash.toUpperCase(),v};
 }
 async function json(url){const r=await fetch(url,{cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error("HTTP "+r.status);return r.json();}
+async function cmJson(url){
+  const base=(window.CONF_CONFIG?.apiBaseUrl||"").replace(/\/+$/,"");
+  if(base){
+    try{
+      const u=new URL(url);
+      return await json(base+u.pathname.replace("/api/public-bu","/api/cmind/public-bu")+u.search);
+    }catch(proxyError){
+      try{return await json(url);}catch(directError){
+        throw Error("CMInd inacessível pelo Worker ("+proxyError.message+") e pelo navegador ("+directError.message+"). Verifique se o Worker atualizado foi publicado");
+      }
+    }
+  }
+  return json(url);
+}
 function unpack(d){const x=d?.data??d;return Array.isArray(x)?x:[x];}
 async function cmind(){
   let records=[],partial=false;
   for(let page=1;page<=10;page++){
     let d;
-    try{d=await json(CM+"?page="+page+"&pageSize=100&_tp_mode=oficial");}catch(e){if(!records.length)throw e;partial=true;break;}
+    try{d=await cmJson(CM+"?page="+page+"&pageSize=100&_tp_mode=oficial");}catch(e){if(!records.length)throw e;partial=true;break;}
     if(!Array.isArray(d?.data))throw Error("Formato inesperado da lista CMInd");
     for(const item of d.data){
       if(records.length>=1000){partial=true;break;}
       if(!/^\d+$/.test(String(item?.id))){records.push({error:true});continue;}
       if(typeof item.qr_raw==="string"){records.push(item);continue;}
-      try{await wait(250);const a=unpack(await json(CM+"/"+encodeURIComponent(item.id)+"?_tp_mode=oficial"));if(a.length!==1||String(a[0]?.id)!==String(item.id))throw Error("Identificador incompatível");records.push(a[0]);}
+      try{await wait(250);const a=unpack(await cmJson(CM+"/"+encodeURIComponent(item.id)+"?_tp_mode=oficial"));if(a.length!==1||String(a[0]?.id)!==String(item.id))throw Error("Identificador incompatível");records.push(a[0]);}
       catch{records.push({id:item.id,error:true});}
       $("status").textContent="Registros consultados: "+fmt(records.length)+" (todos os turnos; filtragem a seguir).";
     }
