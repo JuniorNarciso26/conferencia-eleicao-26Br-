@@ -379,6 +379,31 @@ async function uploadRequest(request,env,path){
   return error("NOT_FOUND",404,request,env);
 }
 
+// Fixed public read-only upstream; no arbitrary URLs or forwarded credentials.
+async function cmindPublic(request,env,path){
+  if(request.method!=="GET")return error("METHOD_NOT_ALLOWED",405,request,env);
+  if(!authorizedOrigin(request,env))return error("ORIGIN_FORBIDDEN",403,request,env);
+  const match=/^\/api\/cmind\/public-bu(?:\/([0-9]{1,12}))?$/.exec(path);
+  if(!match)return error("NOT_FOUND",404,request,env);
+  const incoming=new URL(request.url), upstream=new URL("https://totalizacaoparalela.com.br/api/public-bu"+(match[1]?"/"+match[1]:""));
+  upstream.searchParams.set("_tp_mode","oficial");
+  if(!match[1]){
+    const page=incoming.searchParams.get("page")||"1";
+    if(!/^(?:[1-9]|10)$/.test(page))return error("INVALID_PAGE",400,request,env);
+    upstream.searchParams.set("page",page);upstream.searchParams.set("pageSize","100");
+  }
+  try{
+    const response=await fetch(upstream.toString(),{headers:{Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(20000),cf:{cacheEverything:true,cacheTtlByStatus:{"200-299":300,"400-599":0}}});
+    if(!response.ok)return json({ok:false,code:"CMIND_UPSTREAM_HTTP",upstream_status:response.status},502,corsHeaders(request,env));
+    const reader=response.body?.getReader();if(!reader)throw Error("EMPTY");
+    let total=0;const chunks=[];
+    while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>8*1024*1024){await reader.cancel();throw Error("LIMIT");}chunks.push(value);}
+    const bytes=new Uint8Array(total);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.byteLength;}
+    const data=JSON.parse(new TextDecoder().decode(bytes));
+    return json(data,200,corsHeaders(request,env));
+  }catch{return error("CMIND_UPSTREAM_UNAVAILABLE",502,request,env);}
+}
+
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
@@ -388,6 +413,7 @@ export default {
         : error("ORIGIN_FORBIDDEN", 403, request, env);
     }
     try {
+      if (path.startsWith("/api/cmind/")) return await cmindPublic(request,env,path);
       if (path === "/api/health" && request.method === "GET") return await health(env, request);
       if (path.startsWith("/api/hourly/") || path.startsWith("/api/published/hourly/") ||
           path.startsWith("/api/review/hourly/"))
