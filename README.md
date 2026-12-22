@@ -127,6 +127,19 @@ Depois de publicar os resultados da zona no D1, selecione a mesma zona na área 
 
 O horário do log registra a conclusão de uma votação. BU e RDV não fornecem uma associação confiável entre esse horário e o candidato escolhido. Portanto, a página não atribui votos de candidatos a horas do dia.
 
+## Consultar os LOGs no portal (área privada)
+
+A página [Auditoria de LOGs](https://juniornarciso26.github.io/conferencia-eleicao-26Br-/auditoria-mr.html) consulta os trechos já sincronizados no Cloudflare D1, sem selecionar arquivos no navegador. A nova API é restrita aos IDs de administrador já configurados no Worker.
+
+Ativação (uma vez): no D1 existente, aplicar `cloudflare/migrations/0006_mr_private.sql` e implantar o Worker atualizado, incluindo `cloudflare/src/mr.js`, preservando os bindings e secrets atuais. Não criar outro banco. Depois, com o login de administrador na mesma aba, gerar um código temporário na página. No computador da coleta original:
+
+```bash
+git pull
+python3 scripts/sincronizar_mr.py --zona 0253 --secao 0058
+```
+
+Para sincronizar as duas zonas (0252 e 0253) completas, omita os argumentos. O código é solicitado sem exibição no terminal e expira em uma hora ou ao finalizar. O exportador exige ambos os LOGs verificáveis por SHA-256 em seus manifestos locais, não baixa dados externos, não transmite os pacotes brutos e envia somente o contexto selecionado. Os trechos podem conter informações pessoais: mantenha esta consulta restrita a administradores. O servidor não valida de forma independente a origem ou assinatura criptográfica dos LOGs. A página diferencia ausência de sincronização de ausência de erros.
+
 ## Exportar falhas de desmontagem da MR (LOGs locais)
 
 No computador/WSL/VPS que já realizou a coleta, execute na raiz do projeto:
