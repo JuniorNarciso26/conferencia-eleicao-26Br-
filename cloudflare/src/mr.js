@@ -1,3 +1,4 @@
+import {mrRawRequest} from "./mr-raw.js";
 // Área administrativa privada. Nenhum acesso público ao conteúdo dos LOGs.
 const SECTION = /^sp-71072-[0-9]{4}-[0-9]{4}$/;
 const TOKEN = /^Bearer ([A-Za-z0-9_-]{43})$/;
@@ -5,6 +6,7 @@ export async function mrRequest(request, env, path, h) {
   const fail=(code,status)=>h.error(code,status,request,env);
   const reply=(data)=>h.json({ok:true,...data},200,h.corsHeaders(request,env));
   const now=h.epoch();
+  if(path.startsWith("/api/mr/raw-"))return mrRawRequest(request,env,path,h);
   if(path==="/api/mr/sync"||path==="/api/mr/sync-finish"){
     if(request.method!=="POST")return fail("METHOD_NOT_ALLOWED",405);
     const match=TOKEN.exec(request.headers.get("Authorization")||"");
@@ -39,7 +41,7 @@ export async function mrRequest(request, env, path, h) {
     return reply({token,expires_in:3600});
   }
   if(path==="/api/mr/sections"&&request.method==="GET"){
-    const rows=await env.DB.prepare("SELECT section_key,updated_at FROM mr_private_reports ORDER BY section_key LIMIT 10000").all();
+    const rows=await env.DB.prepare("SELECT section_key,MAX(updated_at) AS updated_at FROM (SELECT section_key,updated_at FROM mr_private_reports UNION ALL SELECT section_key,updated_at FROM mr_raw_logs) GROUP BY section_key ORDER BY section_key LIMIT 10000").all();
     return reply({sections:rows.results||[]});
   }
   if(path==="/api/mr/report"&&request.method==="GET"){
