@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Auditoria de LOGs | Conferência Eleitoral 2026</title>
+<link rel="stylesheet" href="./consulta.css">
+<style>
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.inputs label{display:flex;flex-direction:column;gap:8px;font-weight:700}
+.inputs input{background:white;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-width:0;font:inherit}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cta:disabled{opacity:.5;cursor:not-allowed}
+#preview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;background:#061a35;color:#e7f5ff;padding:16px;border-radius:10px;font:12px/1.5 ui-monospace,monospace}
+#status{margin-top:16px;white-space:pre-wrap}
+@media(max-width:700px){.inputs{grid-template-columns:1fr}}
+</style>
+<script type="module" src="./auditoria-mr.mjs"></script>
+</head>
+<body>
+<header><div class="topbar"><div class="brand">CONFERÊNCIA ELEITORAL <span>2026</span></div>
+<nav aria-label="Navegação principal"><a href="./">Consulta pública</a><a href="./auditoria-mr.html" aria-current="page">Auditoria de LOGs</a></nav></div>
+<div class="headline"><div><h1>Auditoria de LOGs — desmontagem da MR</h1><p>Extraia a sequência de processos ao redor das falhas nos arquivos da nossa coleta.</p></div></div></header>
+<main class="shell">
+<div class="notice"><strong>Processamento privado no navegador.</strong> Os LOGs brutos não estão armazenados no portal. Selecione os arquivos da própria coleta, sem enviar dados ao GitHub ou ao TSE.</div>
+<section class="panel">
+<h2>1. Selecione os arquivos de uma seção</h2>
+<p class="desc">No computador da coleta, localize a pasta <code>data/coletas/sp-71072-0253-0058/</code> (exemplo). Selecione os arquivos em <code>raw/1T</code> e <code>raw/2T</code> e, se disponível, o manifesto.</p>
+<div class="inputs">
+<label>LOG do primeiro turno<input id="log1" type="file" accept=".jez,.zip"></label>
+<label>LOG do segundo turno<input id="log2" type="file" accept=".jez,.zip"></label>
+<label>Manifesto da seção (recomendado)<input id="manifesto" type="file" accept=".json"></label>
+<label>Linhas antes e depois de cada ocorrência<input id="contexto" type="number" value="20" min="1" max="200" step="1"></label>
+</div>
+<div class="actions"><button id="analisar" class="cta" type="button">Extrair sequência dos LOGs</button><button id="baixar" class="cta" type="button" disabled>Baixar relatório TXT</button></div>
+<div id="status" role="status" aria-live="polite"></div>
+</section>
+<section class="panel" id="resultado" hidden><h2>2. Sequência original de acontecimentos</h2><p class="desc">Cada trecho mantém a ordem das linhas no arquivo. O marcador &gt;&gt;&gt; identifica uma mensagem de desmontagem. Pacotes históricos podem repetir eventos de outro turno. Não some os totais de cada pacote sem deduplicação.</p><pre id="preview"></pre><p class="source">O relatório pode conter informações pessoais dos LOGs. Compartilhe apenas em canal privado.</p></section>
+</main></body></html>
