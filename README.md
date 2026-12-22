@@ -127,6 +127,18 @@ Depois de publicar os resultados da zona no D1, selecione a mesma zona na área 
 
 O horário do log registra a conclusão de uma votação. BU e RDV não fornecem uma associação confiável entre esse horário e o candidato escolhido. Portanto, a página não atribui votos de candidatos a horas do dia.
 
+## Exportar falhas de desmontagem da MR (LOGs locais)
+
+No computador/WSL/VPS que já realizou a coleta, execute na raiz do projeto:
+
+```bash
+python3 scripts/exportar_mr.py --zona 0253 --secao 0058
+```
+
+Para outra seção, altere os argumentos. Os padrões de UF e município são SP e 71072 (São Paulo). O exportador confere o SHA-256 com o manifesto da coleta e procura as duas mensagens de desmontagem da MR, nos dois pacotes e nos logs históricos internos, preservando a ordem e o contexto de 20 linhas antes e depois de cada ocorrência. Use `--contexto 50` para aumentar a janela, ou `--saida data/relatorios/outro.txt` para exportar novamente sem sobrescrever.
+
+O relatório TXT fica em `data/relatorios/` por padrão. Um pacote ausente ou não verificável é explicitamente identificado, não contado como ausência de erro. Os arquivos podem conter dados pessoais: mantenha-os locais e compartilhe somente em canal privado. Nenhum download, publicação ou alteração nos LOGs originais é realizado.
+
 ## Envio direto do JSON pelo portal (novo fluxo)
 
 Após gerar o arquivo `site/dados/<uf>_<municipioTSE>_<zona>.json`, o colaborador **não precisa de Git, commit, push nem Pull Request** para entregar os dados. O arquivo permanece em seu computador até ele selecioná-lo no campo de upload na área [Colaboradores](https://juniornarciso26.github.io/conferencia-eleicao-26Br-/desenvolvedores/).
