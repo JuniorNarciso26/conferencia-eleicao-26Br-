@@ -127,18 +127,20 @@ Depois de publicar os resultados da zona no D1, selecione a mesma zona na área 
 
 O horário do log registra a conclusão de uma votação. BU e RDV não fornecem uma associação confiável entre esse horário e o candidato escolhido. Portanto, a página não atribui votos de candidatos a horas do dia.
 
-## Consultar os LOGs no portal (área privada)
+## Arquivar e consultar os LOGs originais (Cloudflare R2 privado)
 
-A página [Auditoria de LOGs](https://juniornarciso26.github.io/conferencia-eleicao-26Br-/auditoria-mr.html) consulta os trechos já sincronizados no Cloudflare D1, sem selecionar arquivos no navegador. A nova API é restrita aos IDs de administrador já configurados no Worker.
+A página [Auditoria de LOGs](https://juniornarciso26.github.io/conferencia-eleicao-26Br-/auditoria-mr.html) seleciona zona e seção e recupera os pacotes originais do R2. O R2 guarda os bytes completos dos arquivos `-log.jez`; o D1 guarda o catálogo, o turno, o tamanho, SHA-256 e hash declarado do manifesto local. Versões com hashes diferentes são preservadas. A API exige autenticação e ID de administrador para listar ou baixar objetos.
 
-Ativação (uma vez): no D1 existente, aplicar `cloudflare/migrations/0006_mr_private.sql` e implantar o Worker atualizado, incluindo `cloudflare/src/mr.js`, preservando os bindings e secrets atuais. Não criar outro banco. Depois, com o login de administrador na mesma aba, gerar um código temporário na página. No computador da coleta original:
+Ativação (uma vez): usar a conta e o D1 existentes, criar o bucket R2 **privado** `conferencia-eleitoral-logs`, sem r2.dev nem domínio público, configurar o binding `MR_LOGS` do Worker, aplicar `cloudflare/migrations/0006_mr_private.sql` e `0007_mr_raw_logs.sql`, e implantar o Worker atualizado, preservando secrets, variáveis e binding DB. Em uma cópia de deploy, preencha o UUID real do D1 existente em `wrangler.toml`, sem publicar segredos.
+
+Após a implantação, entre como administrador no portal e gere um código temporário em Auditoria de LOGs. No computador da coleta original, execute:
 
 ```bash
 git pull
 python3 scripts/sincronizar_mr.py --zona 0253 --secao 0058
 ```
 
-Para sincronizar as duas zonas (0252 e 0253) completas, omita os argumentos. O código é solicitado sem exibição no terminal e expira em uma hora ou ao finalizar. O exportador exige ambos os LOGs verificáveis por SHA-256 em seus manifestos locais, não baixa dados externos, não transmite os pacotes brutos e envia somente o contexto selecionado. Os trechos podem conter informações pessoais: mantenha esta consulta restrita a administradores. O servidor não valida de forma independente a origem ou assinatura criptográfica dos LOGs. A página diferencia ausência de sincronização de ausência de erros.
+Repita para outras seções, ou execute `python3 scripts/sincronizar_mr.py` para sincronizar todos os LOGs locais das zonas 0252 e 0253. O código é solicitado de forma oculta e expira em uma hora ou ao finalizar. A sincronização só envia os arquivos já coletados, verifica os bytes contra o manifesto e solicita ao R2 a conferência de SHA-256. O limite por arquivo é 90 MB; arquivos maiores ou não verificáveis são explicitamente relatados e devem ser preservados localmente. A consulta extrai as ocorrências a partir dos originais, conferindo o hash novamente no navegador. Não valida assinaturas criptográficas do TSE. Os arquivos podem conter dados pessoais; não exponha o bucket publicamente.
 
 ## Exportar falhas de desmontagem da MR (LOGs locais)
 
