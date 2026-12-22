@@ -115,7 +115,7 @@ export async function extrair(file,turno,context,manifesto){
   parts.push(`Total neste pacote: ${total}`);
   return {total,report:parts.join("\n")};
 }
-if(typeof document!=="undefined"){
+if(typeof document!=="undefined" && document.getElementById("analisar")){
   const $=id=>document.getElementById(id);
   let result="";
   $("analisar").addEventListener("click",async()=>{
