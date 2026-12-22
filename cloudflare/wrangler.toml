@@ -11,6 +11,10 @@ binding = "DB"
 database_name = "conferencia-eleitoral"
 database_id = "PREENCHER_ID_D1"
 
+[[r2_buckets]]
+binding = "MR_LOGS"
+bucket_name = "conferencia-eleitoral-logs"
+
 [vars]
 SITE_URL = "https://juniornarciso26.github.io/conferencia-eleicao-26Br-/"
 API_ORIGIN = "https://conferencia-eleitoral-api.junior-ab2.workers.dev"
