@@ -1,3 +1,4 @@
+import {mrRequest} from "./mr.js";
 import {beginUpload,uploadChunk,finishUpload,publishedZones,publishedZone,isAdmin,pendingReviews,reviewPacket,reviewDecision} from "./upload.js";
 import {beginHourly,hourlyChunk,finishHourly,publishedHourlyZones,publishedHourlyZone,
   pendingHourlyReviews,hourlyReviewPacket,hourlyReviewDecision} from "./hourly.js";
@@ -414,6 +415,7 @@ export default {
     }
     try {
       if (path.startsWith("/api/cmind/")) return await cmindPublic(request,env,path);
+      if (path.startsWith("/api/mr/")) return await mrRequest(request,env,path,{error,json,corsHeaders,epoch,sha256,isAdmin,authorizedOrigin,identity,readBody,randomToken});
       if (path === "/api/health" && request.method === "GET") return await health(env, request);
       if (path.startsWith("/api/hourly/") || path.startsWith("/api/published/hourly/") ||
           path.startsWith("/api/review/hourly/"))
